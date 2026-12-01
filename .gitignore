@@ -13,7 +13,7 @@ dist-ssr
 *.local
 orig
 vite
-
+data
 
 # Editor directories and files
 .vscode/*
