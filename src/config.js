@@ -1,7 +1,7 @@
 export const GENE_VCF_URL =
-  "https://aveit-tibanna-wolf.s3.amazonaws.com/data/udn/udn.genes.20240812.vcf.gz";
+  "https://aveit.s3.amazonaws.com/udn/udn.genes.20261101.vcf.gz";
 export const GENE_TBI_URL =
-  "https://aveit-tibanna-wolf.s3.amazonaws.com/data/udn/udn.genes.20240812.vcf.gz.tbi";
+  "https://aveit.s3.amazonaws.com/udn/udn.genes.20261101.vcf.gz.tbi";
 
 export const SELECTED_STATISTICAL_TEST = {
   value: "RaMeDiES_denovos_pvalue",

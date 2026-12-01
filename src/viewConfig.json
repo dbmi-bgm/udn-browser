@@ -401,8 +401,8 @@
               "uid": "udn_gene_track",
               "data": {
                 "type": "vcf",
-                "vcfUrl": "https://aveit-tibanna-wolf.s3.amazonaws.com/data/udn/udn.genes.20240812.vcf.gz",
-                "tbiUrl": "https://aveit-tibanna-wolf.s3.amazonaws.com/data/udn/udn.genes.20240812.vcf.gz.tbi",
+                "vcfUrl": "https://aveit.s3.amazonaws.com/udn/udn.genes.20261101.vcf.gz",
+                "tbiUrl": "https://aveit.s3.amazonaws.com/udn/udn.genes.20261101.vcf.gz.tbi",
                 "chromSizesUrl": "https://aveit.s3.amazonaws.com/higlass/data/sequence/hg38.mod.chrom.sizes"
               },
               "width": 450
@@ -435,8 +435,8 @@
               "type": "cohort",
               "options": {
                 "variantDetailSource": {
-                  "vcfUrl": "https://aveit-tibanna-wolf.s3.amazonaws.com/data/udn/udn.samples.20240202.vcf.gz",
-                  "tbiUrl": "https://aveit-tibanna-wolf.s3.amazonaws.com/data/udn/udn.samples.20240202.vcf.gz.tbi"
+                  "vcfUrl": "https://aveit.s3.amazonaws.com/udn/udn.samples.20261101.vcf.gz",
+                  "tbiUrl": "https://aveit.s3.amazonaws.com/udn/udn.samples.20261101.vcf.gz.tbi"
                 },
                 "infoFields": [
                   {
@@ -624,8 +624,8 @@
               "uid": "FylkvVBTSumoJ959HT4-5B",
               "data": {
                 "type": "vcf",
-                "vcfUrl": "https://aveit-tibanna-wolf.s3.amazonaws.com/data/udn/udn.variants.20240202.multires.vcf.gz",
-                "tbiUrl": "https://aveit-tibanna-wolf.s3.amazonaws.com/data/udn/udn.variants.20240202.multires.vcf.gz.tbi",
+                "vcfUrl": "https://aveit.s3.amazonaws.com/udn/udn.variants.20261101.multires.vcf.gz",
+                "tbiUrl": "https://aveit.s3.amazonaws.com/udn/udn.variants.20261101.multires.vcf.gz.tbi",
                 "chromSizesUrl": "https://aveit.s3.amazonaws.com/higlass/data/sequence/hg38.mod.chrom.sizes"
               },
               "width": 450
@@ -656,7 +656,7 @@
             {
               "data": {
                 "type": "bbi",
-                "url": "https://aveit-tibanna-wolf.s3.amazonaws.com/data/udn/udn.variants.20240202.coverage.bw",
+                "url": "https://aveit.s3.amazonaws.com/udn/udn.variants.20261101.coverage.bw",
                 "chromSizesUrl": "https://aveit.s3.amazonaws.com/higlass/data/sequence/hg38.chrom.sizes"
               },
               "uid": "bw",
