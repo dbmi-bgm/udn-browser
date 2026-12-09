@@ -14,6 +14,23 @@ import { default as CohortTrack } from "higlass-cohort/es/CohortTrack";
 import { default as GeneListTrack } from 'higlass-cohort/es/GeneListTrack';
 import { BigwigDataFetcher } from "higlass-bigwig-datafetcher";
 import viewConfig from "./viewConfig.json";
+import { GENE_VCF_URL, GENE_TBI_URL } from "./config";
+
+// The gene track reads the same gene VCF as the gene table (config.js is the single source,
+// which also switches to the local copy during a localhost preview).
+const withGeneVcfUrls = (vc) => {
+  vc.views.forEach((view) =>
+    Object.values(view.tracks || {}).forEach((tracks) =>
+      (Array.isArray(tracks) ? tracks : []).forEach((track) => {
+        if (track.type === "geneList" && track.data) {
+          track.data.vcfUrl = GENE_VCF_URL;
+          track.data.tbiUrl = GENE_TBI_URL;
+        }
+      })
+    )
+  );
+  return vc;
+};
 
 export class HiglassBrowser extends React.PureComponent {
   constructor(props) {
@@ -21,7 +38,7 @@ export class HiglassBrowser extends React.PureComponent {
     this.hgc = React.createRef();
     window.hgc = this.hgc;
     window.Buffer = window.Buffer || require("buffer").Buffer;
-    this.viewConfig = viewConfig.viewConfig;
+    this.viewConfig = withGeneVcfUrls(viewConfig.viewConfig);
     higlassRegister({
       name: "SequenceTrack",
       track: SequenceTrack,

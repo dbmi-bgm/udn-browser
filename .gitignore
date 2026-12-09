@@ -25,3 +25,6 @@ data
 *.njsproj
 *.sln
 *.sw?
+
+# local preview copy of the gene VCF (see src/config.js)
+preview-data

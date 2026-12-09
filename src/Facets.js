@@ -57,6 +57,11 @@ export class Facets extends React.PureComponent {
         if (track.type === "geneList") {
           track.options["yValue"]["field"] = selectedStatisticalTest.value;
           track.options["yAxisLabel"]["text"] = selectedStatisticalTest.label;
+          // keep the track's filter on the selected statistic too (it used to stay on the
+          // first statistic, hiding genes that lacked it)
+          (track.options["filter"] || []).forEach((f) => {
+            f["field"] = selectedStatisticalTest.value;
+          });
         }
       });
       hgc.api.setViewConfig(viewconfCohort);

@@ -8,14 +8,26 @@ import { CHROMS } from "./chrom-utils";
 import Select from "react-select";
 import { Tooltip } from "react-tooltip";
 import { format } from "d3-format";
-import { vcfRecordToJson, parseLocation } from "./gene-data-utils";
+import { vcfRecordToJson, parseLocation, formatStatistic } from "./gene-data-utils";
 
-import { GENE_VCF_URL, GENE_TBI_URL, KEGG_CATEGORY_OPTIONS } from "./config";
+import {
+  GENE_VCF_URL,
+  GENE_TBI_URL,
+  KEGG_CATEGORY_OPTIONS,
+  GENE_STATISTICS,
+  SELECTED_STATISTICAL_TEST,
+} from "./config";
 
 const PAGE_SIZE = 30;
-const DE_NOVO_WEST_P = "deNovoWestPvalue";
-const RAMEDIES_P = "ramediesPvalue";
-const RAMEDIES_COMPH_P = "ramediescomphPvalue";
+const DEFAULT_SORT = GENE_STATISTICS.find(
+  (s) => s.field === SELECTED_STATISTICAL_TEST.value
+).key;
+// Most significant first; absent/flagged genes (-Infinity) last.
+const bySignificance = (key) => (a, b) => {
+  const x = a.stats[key].sortKey;
+  const y = b.stats[key].sortKey;
+  return x === y ? 0 : x < y ? 1 : -1;
+};
 
 export class GeneTable extends React.Component {
   constructor(props) {
@@ -27,7 +39,7 @@ export class GeneTable extends React.Component {
       displayedVariants: [],
       tablePage: 0,
       filter: {},
-      sortBy: RAMEDIES_P,
+      sortBy: DEFAULT_SORT,
       showGoTerms: false,
       selectedKeggCategory: null,
     };
@@ -175,7 +187,7 @@ export class GeneTable extends React.Component {
         );
         return keggIntersect.length > 0;
       })
-      .sort((a, b) => b[this.state.sortBy] - a[this.state.sortBy]);
+      .sort(bySignificance(this.state.sortBy));
     const variantsToDisplaySliced = variantsToDisplay.slice(
       this.state.tablePage * PAGE_SIZE,
       (this.state.tablePage + 1) * PAGE_SIZE
@@ -200,20 +212,24 @@ export class GeneTable extends React.Component {
         );
       });
 
-      const deNovoWestPvalue =
-        variant.deNovoWestPvalue === 0 ? "-" : variant.deNovoWestPvalue;
-      const ramediesPvalue =
-        variant.ramediesPvalue === 0 ? "-" : variant.ramediesPvalue;
-      const ramediescomphPvalue =
-        variant.ramediescomphPvalue === 0 ? "-" : variant.ramediescomphPvalue;
+      const statCells = GENE_STATISTICS.map((s) => {
+        const st = variant.stats[s.key];
+        return (
+          <td key={s.key} className="text-nowrap">
+            {st.flagged ? (
+              <span className="small text-muted">flagged</span>
+            ) : (
+              formatStatistic(st.neglog10)
+            )}
+          </td>
+        );
+      });
 
       variantRows.push(
-        <tr>
+        <tr key={variant.id}>
           <td>{variant.symbol}</td>
           <td>{variant.chrom}</td>
-          <td>{ramediesPvalue}</td>
-          <td>{deNovoWestPvalue}</td>
-          <td>{ramediescomphPvalue}</td>
+          {statCells}
           <td>{kegg}</td>
           <td className={this.state.showGoTerms ? "" : "collapse"}>
             {goTerms}
@@ -256,32 +272,43 @@ export class GeneTable extends React.Component {
       )} of ${variantsToDisplay.length}`;
     }
 
-    let sortSymbolClassDeNovo =
-      "fa fa-sort-amount-desc pointer gene-table-sort-symbol pl-1";
-    sortSymbolClassDeNovo =
-      this.state.sortBy === DE_NOVO_WEST_P
-        ? sortSymbolClassDeNovo + " active"
-        : sortSymbolClassDeNovo;
-
-    let sortSymbolClassRamediesPvalue =
-      "fa fa-sort-amount-desc pointer gene-table-sort-symbol pl-1";
-    sortSymbolClassRamediesPvalue =
-      this.state.sortBy === RAMEDIES_P
-        ? sortSymbolClassRamediesPvalue + " active"
-        : sortSymbolClassRamediesPvalue;
-
-    let sortSymbolClassRamediesComphPvalue =
-      "fa fa-sort-amount-desc pointer gene-table-sort-symbol pl-1";
-    sortSymbolClassRamediesComphPvalue =
-      this.state.sortBy === RAMEDIES_COMPH_P
-        ? sortSymbolClassRamediesComphPvalue + " active"
-        : sortSymbolClassRamediesComphPvalue;
+    const statHeaders = GENE_STATISTICS.map((s) => {
+      const sortClass =
+        "fa fa-sort-amount-asc pointer gene-table-sort-symbol pl-1" +
+        (this.state.sortBy === s.key ? " active" : "");
+      return (
+        <th scope="col" key={s.key}>
+          <div className="d-flex flex-row bd-highlight">
+            <div className="align-self-center">
+              <span
+                data-tooltip-id="stat_tooltip"
+                data-tooltip-html={
+                  s.tooltip +
+                  "<br/><br/>Click the sort icon to list the most significant genes first."
+                }
+                className="underline-dotted"
+              >
+                {s.label}{" "}
+                <span className="text-nowrap small text-muted">{s.unit}</span>
+              </span>
+            </div>
+            <div className="pl-1 pr-2 align-self-center">
+              <i
+                className={sortClass}
+                onClick={this.sortTable}
+                data-col={s.key}
+                title="Sort: most significant first"
+              ></i>
+            </div>
+          </div>
+        </th>
+      );
+    });
+    const groupSpan = (g) => GENE_STATISTICS.filter((s) => s.group === g).length;
 
     return (
       <div>
-        <Tooltip id="denovo_tooltip" style={{ zIndex: "2000" }} />
-        <Tooltip id="RaMeDiES_tooltip_1" style={{ zIndex: "2000" }} />
-        <Tooltip id="RaMeDiES_tooltip_2" style={{ zIndex: "2000" }} />
+        <Tooltip id="stat_tooltip" style={{ zIndex: "2000" }} />
         <div className="d-flex flex-row-reverse">
           {navButtons}
           <div className="pt-1 mx-2 ">{message}</div>
@@ -344,99 +371,32 @@ export class GeneTable extends React.Component {
               <table className="table table-hover table-sm">
                 <thead className="sticky-table-header bg-white">
                   <tr>
-                    <th scope="col" className="align-middle">
+                    <th scope="col" rowSpan="2" className="align-middle">
                       Gene
                     </th>
-                    <th scope="col" className="align-middle">
+                    <th scope="col" rowSpan="2" className="align-middle">
                       Chrom.
                     </th>
-                    <th scope="col">
-                      <div className="d-flex flex-row bd-highlight">
-                        <div className="align-self-center">
-                          <span
-                            data-tooltip-id="RaMeDiES_tooltip_1"
-                            data-tooltip-html="-log10 of the unadjusted GeneBayes-weighted <br/>
-                            Q-values computed by RaMeDiES-DN, the<br/>
-                            closed-form statistic for assessing the<br/>
-                            significance of de novo variant cohort-level<br/>
-                            recurrence. Coding SNVs and indel<br/>
-                            variants scored by AlphaMissense, <br/>
-                            PrimateAI-3D, CADD & REVEL are considered."
-                            className="underline-dotted"
-                          >
-                            RaMeDiES denovos{" "}
-                            <span className="text-nowrap">p-value</span>
-                          </span>
-                          
-                        </div>
-                        <div className="pl-1 pr-2 align-self-center">
-                          <i
-                            className={sortSymbolClassRamediesPvalue}
-                            onClick={this.sortTable}
-                            data-col={RAMEDIES_P}
-                          ></i>
-                        </div>
-                      </div>
+                    <th
+                      scope="colgroup"
+                      colSpan={groupSpan("udn")}
+                      className="text-center border-bottom-0 small"
+                    >
+                      UDN-specific (RaMeDiES)
                     </th>
-                    <th scope="col">
-                      <div className="d-flex flex-row bd-highlight">
-                        <div className="align-self-center">
-                        <span
-                            data-tooltip-id="denovo_tooltip"
-                            data-tooltip-html="-log10 of the unadjusted pvalue computed <br/>
-                             by DeNovoWEST on the set of de novo <br/>
-                              SNV/indels across all affected individuals; <br/>
-                               gain-of-function (missense clustering <br/>
-                                and enrichment) and loss-of-function <br/>
-                                 (all mutational enrichment) models are applied."
-                            className="underline-dotted"
-                          >
-                            DeNovoWEST{" "}
-                            <span className="text-nowrap">p-value</span>
-                          </span>
-                          
-                        </div>
-                        <div className="pl-1 pr-2 align-self-center">
-                          <i
-                            className={sortSymbolClassDeNovo}
-                            onClick={this.sortTable}
-                            data-col={DE_NOVO_WEST_P}
-                          ></i>
-                        </div>
-                      </div>
+                    <th
+                      scope="colgroup"
+                      colSpan={groupSpan("ascend")}
+                      className="text-center border-bottom-0 small"
+                    >
+                      Cross-cohort (ASCEND wFDR)
                     </th>
-                    <th scope="col">
-                      <div className="d-flex flex-row bd-highlight">
-                        <div className="align-self-center">
-                          <span
-                            data-tooltip-id="RaMeDiES_tooltip_2"
-                            data-tooltip-html="-log10 of the unadjusted p-values computed <br/>
-                            by RaMeDiES-IND, the closed-form statistic <br/>
-                            for assessing the significance of individual-level <br/>
-                            compound heterozygous variants. Coding SNVs and <br/>
-                            indel variants scored by AlphaMissense, <br/>
-                            PrimateAI-3D, CADD & REVEL are considered <br/>
-                            alongside intronic SNVs and indels scored by SpliceAI."
-                            className="underline-dotted"
-                          >
-                            RaMeDiES comphet{" "}
-                            <span className="text-nowrap">p-value</span>
-                          </span>
-                        </div>
-                        <div className="pl-1 pr-2 align-self-center">
-                          <i
-                            className={sortSymbolClassRamediesComphPvalue}
-                            onClick={this.sortTable}
-                            data-col={RAMEDIES_COMPH_P}
-                          ></i>
-                        </div>
-                      </div>
-                    </th>
-                    <th scope="col" className="align-middle">
+                    <th scope="col" rowSpan="2" className="align-middle">
                       KEGG category
                     </th>
                     <th
                       scope="col"
+                      rowSpan="2"
                       className={
                         this.state.showGoTerms
                           ? "align-middle"
@@ -446,6 +406,7 @@ export class GeneTable extends React.Component {
                       GO terms
                     </th>
                   </tr>
+                  <tr>{statHeaders}</tr>
                 </thead>
                 <tbody>{variantRows}</tbody>
               </table>

@@ -365,21 +365,37 @@
                     "type": "string_list"
                   },
                   {
-                    "name": "DeNovoWEST_pvalue",
+                    "name": "UDN_denovos_neglog10_q",
                     "type": "float"
                   },
                   {
-                    "name": "RaMeDiES_denovos_pvalue",
+                    "name": "UDN_comphets_neglog10_p",
                     "type": "float"
                   },
                   {
-                    "name": "RaMeDiES_comphet_pvalue",
+                    "name": "ASCEND_NDD_neglog10_wFDR",
                     "type": "float"
+                  },
+                  {
+                    "name": "ASCEND_ASD_neglog10_wFDR",
+                    "type": "float"
+                  },
+                  {
+                    "name": "ASCEND_CHDCDH_neglog10_wFDR",
+                    "type": "float"
+                  },
+                  {
+                    "name": "ASCEND_DEE_neglog10_wFDR",
+                    "type": "float"
+                  },
+                  {
+                    "name": "ASCEND_CES_CHIP_flagged",
+                    "type": "string"
                   }
                 ],
                 "filter": [
                   {
-                    "field": "RaMeDiES_denovos_pvalue",
+                    "field": "ASCEND_NDD_neglog10_wFDR",
                     "operator": "is_between",
                     "target": [
                       0.0,
@@ -388,12 +404,12 @@
                   }
                 ],
                 "yValue": {
-                  "field": "RaMeDiES_denovos_pvalue"
+                  "field": "ASCEND_NDD_neglog10_wFDR"
                 },
                 "significanceTreshold": 100,
                 "yAxisLabel": {
                   "visible": true,
-                  "text": "RaMeDiES-DN"
+                  "text": "ASCEND NDD"
                 },
                 "project": "UDN"
               },
@@ -401,8 +417,8 @@
               "uid": "udn_gene_track",
               "data": {
                 "type": "vcf",
-                "vcfUrl": "https://aveit.s3.amazonaws.com/udn/udn.genes.20261101.vcf.gz",
-                "tbiUrl": "https://aveit.s3.amazonaws.com/udn/udn.genes.20261101.vcf.gz.tbi",
+                "vcfUrl": "https://aveit.s3.amazonaws.com/udn/udn.genes.20261209.vcf.gz",
+                "tbiUrl": "https://aveit.s3.amazonaws.com/udn/udn.genes.20261209.vcf.gz.tbi",
                 "chromSizesUrl": "https://aveit.s3.amazonaws.com/higlass/data/sequence/hg38.mod.chrom.sizes"
               },
               "width": 450

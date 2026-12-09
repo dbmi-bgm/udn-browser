@@ -112,15 +112,36 @@ function App() {
 
       <section className="container mt-5">
         <h2 id="gene-view" className="pt-3">Gene-level statistical analysis</h2>
+        <p className="mb-2">
+          <strong>UDN-specific results</strong> (RaMeDiES;{" "}
+          <a href={PUBLICATIONS[0].url} target="_blank" rel="noopener noreferrer">
+            Kobren, Moldovan et al., <em>Nature Communications</em> 2025
+          </a>
+          ): whether a gene carries more rare <em>de novo</em> variants or compound-heterozygous
+          variants in UDN probands than expected by chance.
+        </p>
+        <p className="mb-2">
+          <strong>Cross-cohort results</strong> (ASCEND; Moldovan et al., <em>Nature</em>, to
+          appear): weighted false discovery rate for <em>de novo</em> variant enrichment in a
+          meta-analysis of 74,990 trios from 12 rare-disease cohorts, including the UDN, for
+          neurodevelopmental disorders (NDD, 50,121 trios), autism (ASD, 19,219), congenital heart
+          disease or diaphragmatic hernia (CHD/CDH, 4,230 + 1,064) and developmental and epileptic
+          encephalopathy (DEE, 356). Genes flagged for clonal expansion in spermatogonia or clonal
+          hematopoiesis are not scored. Variant-level data from the non-UDN cohorts can be browsed
+          in{" "}
+          <a
+            href="https://sunyaevlab.connect.hms.harvard.edu/ascend-diag/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            ASCEND-Diag
+          </a>
+          .
+        </p>
         <p className="small">
           <i>
-            Gene-level statistics are from{" "}
-            <a href={PUBLICATIONS[0].url} target="_blank" rel="noopener noreferrer">
-              Kobren, Moldovan et al., <em>Nature Communications</em> 2025
-            </a>{" "}
-            and were computed on the cohort analyzed in that study; they have not been recomputed
-            for this release. P-values are not corrected for multiple testing and are
-            therefore not necessarily significant; see the paper for the significant findings.
+            Values are taken from these studies and were not recomputed for this data release.
+            UDN de novo q-values and comphet P-values are not corrected for multiple testing.
           </i>
         </p>
         <GeneTable />
@@ -140,7 +161,11 @@ function App() {
               </li>
               <li>
                 Genome ({n(RELEASE.genomeParticipants)} participants) or exome (
-                {n(RELEASE.exomeParticipants)}) sequencing, aligned to GRCh38.
+                {n(RELEASE.exomeParticipants)}) sequencing, aligned to GRCh38 (
+                <a href={RELEASE.reference.url} target="_blank" rel="noopener noreferrer">
+                  {RELEASE.reference.name}
+                </a>
+                ).
               </li>
               <li>
                 SNVs and indels called per family with {RELEASE.caller} (no cohort-wide joint
@@ -169,13 +194,13 @@ function App() {
                 the mitochondrial genome.
               </li>
               <li>
-                <strong>Likely functional:</strong> a coding or splice consequence of at least low
-                impact with CADD raw score above 1 (or unscored), <em>or</em> any predicted
-                SpliceAI effect, <em>or</em> listed in ClinVar.
+                <strong>Likely functional:</strong> a coding or intronic splice consequence with a
+                CADD raw score above 1, <em>or</em> any predicted SpliceAI effect, <em>or</em>{" "}
+                present in ClinVar.
               </li>
               <li>
                 <strong>Good-quality carrier:</strong> at least one participant carries the variant
-                with a DRAGEN genotype that passes filters or has genotype quality ≥ 20.
+                with a passing genotype or GQ (genotype quality) ≥ 20.
               </li>
             </ul>
 
@@ -183,7 +208,7 @@ function App() {
             <ul>
               <li>
                 <strong>Cases</strong> are affected participants; <strong>controls</strong> are
-                unaffected participants (mostly relatives of probands).
+                their unaffected relatives.
               </li>
               <li>
                 <strong>Allele number</strong> counts only participants with a confident genotype
