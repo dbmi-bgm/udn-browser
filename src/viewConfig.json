@@ -327,7 +327,7 @@
               "height": 20,
               "server": "https://cgap-higlass.com/api/v1",
               "options": {
-                "text": "UDN Gene-level results",
+                "text": "Gene-level results",
                 "align": "left",
                 "offsetY": 4,
                 "fontSize": 11,

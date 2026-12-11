@@ -127,14 +127,14 @@ function App() {
           neurodevelopmental disorders (NDD, 50,121 trios), autism (ASD, 19,219), congenital heart
           disease or diaphragmatic hernia (CHD/CDH, 4,230 + 1,064) and developmental and epileptic
           encephalopathy (DEE, 356). Genes flagged for clonal expansion in spermatogonia or clonal
-          hematopoiesis are not scored. Variant-level data from the non-UDN cohorts can be browsed
-          in{" "}
+          hematopoiesis are not scored. To see how likely a specific coding variant is to be
+          disease-causing, look it up in the{" "}
           <a
             href="https://sunyaevlab.connect.hms.harvard.edu/ascend-diag/"
             target="_blank"
             rel="noopener noreferrer"
           >
-            ASCEND-Diag
+            ASCEND-Diag browser
           </a>
           .
         </p>

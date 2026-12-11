@@ -14,10 +14,24 @@ import { default as CohortTrack } from "higlass-cohort/es/CohortTrack";
 import { default as GeneListTrack } from 'higlass-cohort/es/GeneListTrack';
 import { BigwigDataFetcher } from "higlass-bigwig-datafetcher";
 import viewConfig from "./viewConfig.json";
-import { GENE_VCF_URL, GENE_TBI_URL } from "./config";
+import { GENE_VCF_URL, GENE_TBI_URL, GENE_STATISTICS } from "./config";
+
+// Rows of the gene popup (click a gene in the gene track), from the same list as the gene table.
+// Read by the patched higlass-cohort GeneDetailsUDN (patches/higlass-cohort+0.4.0-beta.6.patch).
+const UNIT_SHORT = { "q-value": "q", "P-value": "P", wFDR: "wFDR" };
+const GENE_DETAILS_STATISTICS = GENE_STATISTICS.map((s) => ({
+  field: s.field,
+  label: `${s.trackLabel} (−log10 ${UNIT_SHORT[s.unit] || s.unit})`,
+  cohort: s.cohort,
+  flagField: s.cohort ? "ASCEND_CES_CHIP_flagged" : undefined,
+}));
+const GENE_DETAILS_INTRO =
+  "Gene-based association test results across cohort trios: Undiagnosed Diseases Network (UDN), " +
+  "neurodevelopmental disorders (NDD), autism (ASD), congenital heart disease or diaphragmatic " +
+  "hernia (CHD/CDH) and developmental and epileptic encephalopathy (DEE).";
 
 // The gene track reads the same gene VCF as the gene table (config.js is the single source,
-// which also switches to the local copy during a localhost preview).
+// which also switches to the local copy during a localhost preview), and gets the popup rows.
 const withGeneVcfUrls = (vc) => {
   vc.views.forEach((view) =>
     Object.values(view.tracks || {}).forEach((tracks) =>
@@ -25,6 +39,11 @@ const withGeneVcfUrls = (vc) => {
         if (track.type === "geneList" && track.data) {
           track.data.vcfUrl = GENE_VCF_URL;
           track.data.tbiUrl = GENE_TBI_URL;
+          track.options = {
+            ...track.options,
+            geneDetailsStatistics: GENE_DETAILS_STATISTICS,
+            geneDetailsIntro: GENE_DETAILS_INTRO,
+          };
         }
       })
     )
